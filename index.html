@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<title>SpesaSmart</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f6f5;--card:#fff;--ink:#14201b;--muted:#68746e;--line:#e4e9e6;
+  --accent:#059669;--accent-text:var(--accent);--accent-ink:#fff;--accent-soft:color-mix(in srgb,var(--accent) 16%,var(--card));
+  --promo:#e11d48;--promo-soft:#ffe4ea;--warn:#a16207;--warn-soft:#fef3c7;--shadow:0 1px 2px rgba(16,32,24,.06),0 4px 16px rgba(16,32,24,.06);
+}
+:root[data-theme=dark]{--bg:#0d1210;--card:#151c19;--ink:#e8efeb;--muted:#93a199;--line:#243029;--accent:#34d399;--accent-text:color-mix(in srgb,var(--accent) 55%,#fff);--accent-ink:#06281b;--promo:#fb7185;--promo-soft:#3a1720;--warn:#fbbf24;--warn-soft:#3a2f0e;--shadow:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]):not([data-theme=dark]){--bg:#0d1210;--card:#151c19;--ink:#e8efeb;--muted:#93a199;--line:#243029;--accent:#34d399;--accent-text:color-mix(in srgb,var(--accent) 55%,#fff);--accent-ink:#06281b;--promo:#fb7185;--promo-soft:#3a1720;--warn:#fbbf24;--warn-soft:#3a2f0e;--shadow:none}
+}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px;cursor:pointer;font-size:.9rem}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.swatches input[type=color]{width:38px;height:38px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header .logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+header h1{margin:0;font-size:1.15rem;letter-spacing:-.01em;flex:1}
+header .sub{display:block;font-size:.72rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.iconbtn{border:0;background:transparent;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.iconbtn:active{background:var(--line)}
+.iconbtn svg{width:22px;height:22px}
+main{padding:12px 16px}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:.88rem;margin-bottom:12px}
+.bar input[type=search],.field input,.field select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+.bar input:focus,.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.promo.on{background:var(--promo);border-color:var(--promo);color:#fff}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin-bottom:10px;border:1px solid var(--line)}
+.prod{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:start}
+.ico{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;font-size:1.5rem}
+.prod h3{margin:0 0 2px;font-size:1rem;font-weight:650}
+.price{font-size:1.25rem;font-weight:750;letter-spacing:-.02em}
+.unit{color:var(--muted);font-size:.85rem;margin-left:6px}
+.chain{font-weight:600;font-size:.85rem;color:var(--accent-text)}
+.meta{color:var(--muted);font-size:.8rem;margin-top:2px}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--promo-soft);color:var(--promo);margin-left:6px;vertical-align:2px}
+.tag{display:inline-block;font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--muted);margin-left:6px}
+.acts{display:flex;flex-direction:column;gap:2px}
+.more{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.more .row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:6px 0;font-size:.92rem}
+.linkbtn{background:none;border:0;color:var(--accent-text);cursor:pointer;padding:6px 0;font-weight:600;font-size:.88rem}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent);display:grid;place-items:center;cursor:pointer;z-index:6}
+.fab svg{width:28px;height:28px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--muted);font-size:.72rem;cursor:pointer;position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent-text);background:var(--accent-soft);font-weight:650}
+nav .count{position:absolute;top:2px;left:calc(50% + 8px);background:var(--promo);color:#fff;border-radius:999px;font-size:.65rem;padding:0 6px;min-width:18px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:var(--accent-ink);font-weight:650;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn.small{padding:8px 12px;font-size:.88rem;border-radius:12px}
+.btn.danger{color:var(--promo)}
+.btn[disabled]{opacity:.6}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:1.05rem;margin:18px 0 8px}
+.item{display:flex;align-items:center;gap:10px}
+.item .name{flex:1;min-width:0}
+.item .name b{display:block;text-transform:capitalize}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem;line-height:1}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.hero{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#000));color:var(--accent-ink);border-radius:22px;padding:18px;margin-bottom:12px}
+.hero h2{margin:0 0 4px;font-size:1.2rem}
+.hero .big{font-size:2rem;font-weight:800;letter-spacing:-.03em}
+.hero .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hero .grid div{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;font-size:.78rem}
+.hero .grid b{display:block;font-size:1rem}
+.note{background:var(--accent-soft);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:10px 0}
+.stop{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:.93rem;border-bottom:1px solid var(--line)}
+.stop:last-child{border:0}
+.est{color:var(--warn)}
+dialog{border:0;border-radius:22px;padding:20px;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin-top:0}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.list-res button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.78L20 8H6"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></div>
+    <h1>SpesaSmart<span class="sub" id="fresh"></span></h1>
+    <button class="iconbtn" data-act="reload" aria-label="Aggiorna dati" title="Aggiorna dati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
+  </header>
+  <main id="view"></main>
+  <button class="fab" data-act="add" id="fab" aria-label="Aggiungi prezzo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav><div class="in">
+    <button data-tab="prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Prezzi</button>
+    <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>La mia lista<span class="count" id="cnt" hidden></span></button>
+    <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Risparmio</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
+  </div></nav>
+</div>
+<dialog id="dlg"></dialog>
+<script src="planner.js"></script>
+<script>
+'use strict';
+/* ============ tema e colori ============ */
+function applyTheme() {
+  const r = document.documentElement; const s = P.settings;
+  if (s.theme === 'light' || s.theme === 'dark') r.dataset.theme = s.theme; else delete r.dataset.theme;
+  if (/^#[0-9a-f]{6}$/i.test(s.accent || '')) {
+    const n = parseInt(s.accent.slice(1), 16); const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    r.style.setProperty('--accent', s.accent); r.style.setProperty('--accent-ink', lum > 0.5 ? '#10201a' : '#ffffff');
+  } else { r.style.removeProperty('--accent'); r.style.removeProperty('--accent-ink'); }
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = getComputedStyle(r).getPropertyValue('--accent').trim() || '#059669';
+}
+
+/* ============ utilità ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+const eur = (n) => nf.format(n);
+const TODAY = new Date().toLocaleDateString('sv-SE');
+const dmy = (iso) => (iso ? iso.split('-').reverse().slice(0, 2).join('/') : '');
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const CHAINS = [
+  ['Conad', /conad|margherita|spazio conad/i], ['Coop', /\bcoop\b|ipercoop|superstore coop/i], ['Esselunga', /esselunga/i],
+  ['Lidl', /lidl/i], ['Eurospin', /eurospin/i], ['MD', /^md\b|\bmd discount|md spa/i], ['Carrefour', /carrefour/i],
+  ['Pam', /\bpam\b|panorama|metà/i], ['Penny', /penny/i], ['Aldi', /\baldi\b/i], ['Despar', /despar|eurospar|interspar/i],
+  ['Todis', /todis/i], ['Tigre', /\btigre\b/i], ['Famila', /famila|superstore/i], ['Bennet', /bennet/i], ['Dok', /\bdok\b/i],
+  ['Sigma', /sigma/i], ['Crai', /\bcrai\b/i], ["In's", /\bin'?s\b/i], ['Elite', /\belite\b/i], ['Simply', /simply/i],
+  ['Iperal', /iperal/i], ['Ld Market', /ld market/i], ['Prix', /\bprix\b/i], ['Sole365', /sole ?365/i],
+];
+const chainOf = (s) => { s = String(s || ''); for (const [n, re] of CHAINS) if (re.test(s)) return n; return null; };
+const ICONS = { latticini: '🧀', dolci: '🍫', frutta: '🍎', verdura: '🥬', carne: '🥩', pesce: '🐟', pane: '🍞', bevande: '🥤', pasta: '🍝', casa: '🫒', colazione: '🥣', surgelati: '🧊', igiene: '🧴' };
+const SRC = { flyer: 'Volantino', openprices: 'Open Prices', manual: 'Inserito da te', demo: 'Esempio' };
+const IC = {
+  cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.78L20 8H6"/><path d="M13 9v4M11 11h4"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>',
+  trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>',
+  edit: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+};
+
+/* ============ stato salvato (sul telefono) ============ */
+const KEY = 'spesasmart.v1';
+const DEFAULTS = { manual: [], list: [], manualStores: [], settings: { home: null, radiusKm: 5, consumption: 7, fuelType: 'benzina', fuelOverride: null, maxStops: 2, theme: 'auto', accent: null }, storesCache: null };
+let P;
+try { P = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); P.settings = Object.assign({}, DEFAULTS.settings, P.settings); } catch (e) { P = JSON.parse(JSON.stringify(DEFAULTS)); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage pieno o bloccato */ } };
+
+/* stato temporaneo dell'interfaccia */
+const S = { tab: 'prices', q: '', fChain: '', fPromo: false, open: new Set(), plan: null, planBusy: false, planErr: '', geo: [], data: { flyers: null, op: null, fuel: null }, loadErr: false };
+let ALL = [];
+
+/* ============ dati ============ */
+function normOffer(o, src) {
+  const u = Planner.computeUnit(o.price, o.qty, o.unit);
+  return Object.assign({}, o, {
+    id: o.id || 'o' + uid(),
+    chain: chainOf(o.chain) || String(o.chain || '?').trim(),
+    source: o.source || src,
+    unitPrice: u ? u.unitPrice : o.unitPrice,
+    per: u ? u.per : o.per || 'pz',
+  });
+}
+function rebuild() {
+  const f = (S.data.flyers && S.data.flyers.offers) || [];
+  const op = (S.data.op && S.data.op.offers) || [];
+  ALL = [].concat(f.map((o) => normOffer(o, 'flyer')), op.map((o) => normOffer(o, 'openprices')), P.manual.map((o) => normOffer(o, 'manual')))
+    .filter((o) => o.price > 0 && o.name);
+}
+async function loadData() {
+  const get = async (f) => { try { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { return null; } };
+  const [fl, op, fu] = await Promise.all([get('data/flyers.json'), get('data/openprices.json'), get('data/fuel.json')]);
+  S.loadErr = !fl && !op;
+  S.data = { flyers: fl, op, fuel: fu };
+  rebuild();
+  const stamp = (fl && fl.updated) || (op && op.updated);
+  $('#fresh').textContent = stamp ? 'Dati aggiornati il ' + new Date(stamp).toLocaleDateString('it-IT') : 'Dati di esempio';
+}
+const isDemoOnly = () => ALL.length && ALL.every((o) => o.source === 'demo');
+
+/* ============ schermate ============ */
+function groupsOf() {
+  const map = new Map();
+  for (const o of ALL) {
+    if (!Planner.isValid(o, TODAY)) continue;
+    if (S.fChain && o.chain !== S.fChain) continue;
+    if (S.fPromo && !o.promo) continue;
+    if (S.q && !Planner.matches(S.q, o)) continue;
+    const key = Planner.norm(o.generic || o.name);
+    if (!map.has(key)) map.set(key, { key, title: o.generic || o.name, cat: o.category, offers: [] });
+    map.get(key).offers.push(o);
+  }
+  const gs = [...map.values()];
+  gs.forEach((g) => g.offers.sort((a, b) => (a.unitPrice ?? a.price) - (b.unitPrice ?? b.price)));
+  gs.sort((a, b) => a.title.localeCompare(b.title, 'it'));
+  return gs;
+}
+const disc = (o) => (o.oldPrice > o.price ? Math.round((1 - o.price / o.oldPrice) * 100) : 0);
+const sizeOf = (o) => (o.qty ? `${String(o.qty).replace('.', ',')} ${o.unit}` : '');
+const unitTxt = (o) => (o.unitPrice != null ? `${eur(o.unitPrice)}/${o.per}` : '');
+function offerMeta(o) {
+  const bits = [];
+  if (o.brand) bits.push(esc(o.brand));
+  if (sizeOf(o)) bits.push(esc(sizeOf(o)));
+  if (o.validTo && o.promo) bits.push('fino al ' + dmy(o.validTo));
+  if (o.note) bits.push(esc(o.note));
+  return bits.join(' · ');
+}
+function manualBtns(o) {
+  return o.source === 'manual' ? `<button class="iconbtn" data-act="edit" data-v="${esc(o.id)}" aria-label="Modifica">${IC.edit}</button><button class="iconbtn" data-act="del" data-v="${esc(o.id)}" aria-label="Elimina">${IC.trash}</button>` : '';
+}
+function resultsHtml() {
+  const gs = groupsOf();
+  if (S.loadErr && !ALL.length) return `<div class="empty">Non riesco a caricare i dati.<br>Apri l'app dal suo indirizzo web (non dal file) e ricarica.</div>`;
+  if (!gs.length) return `<div class="empty">Nessun prodotto trovato.<br>Premi <b>+</b> per aggiungere un prezzo.</div>`;
+  return gs.map((g) => {
+    const b = g.offers[0];
+    const open = S.open.has(g.key);
+    const d = disc(b);
+    return `<article class="card"><div class="prod">
+      <div class="ico">${ICONS[g.cat] || '🛒'}</div>
+      <div><h3>${esc(cap(g.title))}</h3>
+        <div><span class="price">${eur(b.price)}</span><span class="unit">${esc(unitTxt(b))}</span>${d ? `<span class="badge">-${d}%</span>` : b.promo ? '<span class="badge">Offerta</span>' : ''}</div>
+        <div><span class="chain">${esc(b.chain)}</span><span class="tag">${SRC[b.source] || ''}</span></div>
+        <div class="meta">${offerMeta(b)}</div>
+        ${g.offers.length > 1 ? `<button class="linkbtn" data-act="toggle" data-v="${esc(g.key)}">${open ? 'Nascondi' : `Confronta ${g.offers.length} offerte`}</button>` : ''}
+      </div>
+      <div class="acts"><button class="iconbtn" data-act="addlist" data-v="${esc(g.title)}" aria-label="Aggiungi alla lista" title="Aggiungi alla lista">${IC.cart}</button>${manualBtns(b)}</div>
+    </div>
+    ${open ? `<div class="more">${g.offers.map((o, i) => `<div class="row"><div><span class="chain">${esc(o.chain)}</span>${o.promo ? '<span class="badge">Offerta</span>' : ''}<div class="meta">${offerMeta(o)}</div></div><div style="text-align:right"><b>${eur(o.price)}</b><div class="meta">${esc(unitTxt(o))}</div></div>${manualBtns(o) || '<span></span>'}</div>`).join('')}</div>` : ''}
+    </article>`;
+  }).join('');
+}
+function vPrices() {
+  const chains = [...new Set(ALL.map((o) => o.chain))].sort();
+  return `${isDemoOnly() ? '<div class="banner"><b>Dati di esempio.</b> Qui vedi prezzi inventati per provare l\'app: appena l\'aggiornamento automatico dei volantini è attivo, vengono sostituiti da quelli veri.</div>' : ''}
+  <div class="bar"><input id="q" type="search" placeholder="Cerca un prodotto…" value="${esc(S.q)}" autocomplete="off"></div>
+  <div class="chips"><button class="chip ${!S.fChain ? 'on' : ''}" data-act="chain" data-v="">Tutti</button>${chains.map((c) => `<button class="chip ${S.fChain === c ? 'on' : ''}" data-act="chain" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip promo ${S.fPromo ? 'on' : ''}" data-act="promo">% Solo offerte</button></div>
+  <div id="results">${resultsHtml()}</div>`;
+}
+
+function vList() {
+  const names = [...new Set(ALL.map((o) => o.generic || o.name))].sort((a, b) => a.localeCompare(b, 'it'));
+  const rows = P.list.map((it) => {
+    const b = Planner.bestFor(it, ALL, TODAY);
+    return `<article class="card"><div class="item">
+      <div class="name"><b>${esc(it.q)}</b>${b ? `<span class="meta">Costa meno da <b>${esc(b.chain)}</b>: ${eur(b.price)} <span class="muted">(${esc(unitTxt(b))})</span></span>` : '<span class="meta est">Nessun prezzo trovato: aggiungilo con il pulsante +</span>'}</div>
+      <div class="qty"><button data-act="qty" data-v="${esc(it.id)}" data-d="-1">−</button><b>${it.qty}</b><button data-act="qty" data-v="${esc(it.id)}" data-d="1">+</button></div>
+      <button class="iconbtn" data-act="rmitem" data-v="${esc(it.id)}" aria-label="Rimuovi">${IC.trash}</button>
+    </div></article>`;
+  }).join('');
+  return `<form id="addItem" class="bar" style="display:flex;gap:8px;margin-bottom:12px"><input id="newItem" list="names" type="text" placeholder="Aggiungi un prodotto (es. latte)" autocomplete="off" style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px"><button class="btn" type="submit">Aggiungi</button></form>
+  <datalist id="names">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+  ${rows || '<div class="empty">La lista è vuota.<br>Aggiungi i prodotti che ti servono, poi vai su <b>Risparmio</b> per scoprire dove comprarli.</div>'}
+  ${P.list.length ? `<button class="btn block" data-tab="plan" style="margin-top:8px">Dove faccio la spesa?</button><button class="btn ghost block danger" data-act="clearlist" style="margin-top:8px">Svuota la lista</button>` : ''}`;
+}
+
+function fuelInfo() {
+  const s = P.settings;
+  const auto = S.data.fuel && S.data.fuel.prices && S.data.fuel.prices[s.fuelType];
+  const price = s.fuelOverride || auto || 1.8;
+  return { price, auto, source: s.fuelOverride ? 'impostato da te' : auto ? 'media provinciale (Osservaprezzi MIMIT)' : 'stima: imposta il prezzo in Impostazioni' };
+}
+function vPlan() {
+  const s = P.settings;
+  const noHome = !s.home && !P.manualStores.length;
+  let html = '';
+  if (!P.list.length) return '<div class="empty">Prima aggiungi dei prodotti alla lista.<br><br><button class="btn" data-tab="list">Vai alla lista</button></div>';
+  if (noHome) html += `<div class="banner">Per calcolare i chilometri imposta la tua posizione (o le distanze dei supermercati) in <b>Impostazioni</b>.</div><button class="btn block" data-tab="settings">Apri Impostazioni</button>`;
+  else html += `<button class="btn block" data-act="calc" ${S.planBusy ? 'disabled' : ''}>${S.planBusy ? '<span class="spin"></span> Calcolo in corso…' : 'Calcola dove conviene fare la spesa'}</button>`;
+  if (S.planErr) html += `<div class="banner" style="margin-top:12px">${esc(S.planErr)}</div>`;
+  if (S.plan) html += planHtml(S.plan);
+  return html;
+}
+function planHtml(r) {
+  if (!r.best) return `<div class="empty">Non ho trovato prezzi validi per i prodotti in lista nei supermercati vicini.</div>`;
+  const b = r.best;
+  const names = b.chains.join(' → ');
+  let h = `<div class="hero" style="margin-top:12px"><h2>${b.chains.length === 1 ? 'Fai tutta la spesa da ' + esc(names) : `Vai in ${b.chains.length} supermercati`}</h2>
+    ${b.chains.length > 1 ? `<div style="opacity:.9">${esc(names)}</div>` : ''}
+    <div class="big">${eur(b.total)}</div><div style="opacity:.9;font-size:.85rem">costo totale (spesa + benzina)</div>
+    <div class="grid"><div>Spesa<b>${eur(b.goods)}</b></div><div>Benzina<b>${eur(b.fuel)}</b></div><div>Percorso<b>${b.km.toFixed(1).replace('.', ',')} km</b></div></div></div>`;
+  // spiegazione
+  const sg = r.bestSingle;
+  if (b.chains.length > 1 && sg) {
+    const sav = sg.total - b.total;
+    h += `<div class="note">Rispetto a fare tutto da <b>${esc(sg.chains[0])}</b> risparmi <b>${eur(sav)}</b>: ${eur(sg.goods - b.goods)} in meno sulla spesa, ${eur(b.fuel - sg.fuel)} in più di benzina.</div>`;
+  } else if (r.bestMulti) {
+    const m = r.bestMulti;
+    h += `<div class="note">Una tappa in più (${esc(m.chains.join(' + '))}) ti farebbe risparmiare ${eur(Math.max(0, b.goods - m.goods))} sulla spesa ma costerebbe ${eur(Math.max(0, m.fuel - b.fuel))} di benzina in più: <b>non conviene spostarsi</b>.</div>`;
+  }
+  if (b.estimatedCount) h += `<div class="banner">${b.estimatedCount} prodott${b.estimatedCount > 1 ? 'i' : 'o'} non ${b.estimatedCount > 1 ? 'sono' : 'è'} in offerta in questi negozi: ho usato un prezzo medio stimato.</div>`;
+  const byChain = {};
+  b.assignments.forEach((a) => { (byChain[a.chain || '_'] = byChain[a.chain || '_'] || []).push(a); });
+  const order = b.chains.concat(byChain._ ? ['_'] : []);
+  order.forEach((c) => {
+    const st = c === '_' ? null : b.stores.find((x) => x.chain === c);
+    h += `<h2>${c === '_' ? 'Da trovare dove capita' : esc(c)} ${st ? `<span class="muted" style="font-weight:400;font-size:.85rem">· ${st.distKm.toFixed(1).replace('.', ',')} km da casa${st.name && st.name !== c ? ' · ' + esc(st.name) : ''}</span>` : ''}</h2><div class="card">`;
+    h += byChain[c].map((a) => `<div class="stop"><span>${a.estimated ? '<span class="est">≈ </span>' : ''}${esc(a.item.q)}${a.item.qty > 1 ? ' ×' + a.item.qty : ''}<span class="meta"> ${a.offer ? esc(a.offer.name) : ''}</span></span><b>${eur(a.cost)}</b></div>`).join('');
+    h += '</div>';
+  });
+  if (r.unknown.length) h += `<div class="banner">Senza prezzo (esclusi dal calcolo): ${r.unknown.map((u) => esc(u.q)).join(', ')}</div>`;
+  if (r.plans.length > 1) {
+    h += `<h2>Altre alternative</h2><div class="card">${r.plans.slice(1, 5).map((p) => `<div class="stop"><span>${esc(p.chains.join(' + '))}<span class="meta"> · ${p.km.toFixed(1).replace('.', ',')} km</span></span><b>${eur(p.total)}</b></div>`).join('')}</div>`;
+  }
+  const f = fuelInfo();
+  h += `<p class="meta">Benzina: ${eur(f.price)}/l (${esc(f.source)}) · consumo ${P.settings.consumption} l/100 km. I chilometri sono stimati sulla distanza in linea d'aria più il 30% per le curve della strada. Il confronto usa il prezzo al kg/litro più basso per ogni prodotto.</p>`;
+  return h;
+}
+
+function vSettings() {
+  const s = P.settings;
+  const f = fuelInfo();
+  const PALETTE = ['#059669', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#d97706', '#0d9488', '#334155'];
+  return `<h2 style="margin-top:4px">Aspetto</h2>
+  <div class="card"><div class="field"><label>Tema</label><div class="seg">${[['auto', 'Automatico'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([k, n]) => `<button class="${s.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="field" style="margin-bottom:0"><label>Colore dell'app</label><div class="swatches">${PALETTE.map((c) => `<button class="sw ${(s.accent || '').toLowerCase() === c ? 'on' : ''}" style="background:${c}" data-act="accent" data-v="${c}" aria-label="Colore ${c}"></button>`).join('')}<input type="color" id="customAccent" value="${s.accent || '#059669'}" aria-label="Colore personalizzato" title="Scegli un colore tuo"></div>
+    <button class="linkbtn" data-act="accent" data-v="">Ripristina il colore originale</button></div></div>
+  <h2>La tua posizione</h2>
+  <div class="card"><div class="muted" style="margin-bottom:8px">${s.home ? '📍 ' + esc(s.home.label || 'Posizione impostata') : 'Non impostata'}</div>
+    <button class="btn block ghost" data-act="geo">Usa la posizione del telefono</button>
+    <div class="field" style="margin-top:10px"><label>…oppure cerca un indirizzo</label><div style="display:flex;gap:8px"><input id="addr" type="text" placeholder="Via, città" style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px"><button class="btn" data-act="geosearch">Cerca</button></div></div>
+    <div class="list-res">${S.geo.map((g, i) => `<button data-act="geopick" data-v="${i}">${esc(g.display_name)}</button>`).join('')}</div></div>
+  <h2>Auto e benzina</h2>
+  <div class="card"><div class="two">
+    <div class="field"><label>Consumo (litri per 100 km)</label><input type="number" step="0.1" min="1" max="30" value="${s.consumption}" data-set="consumption"></div>
+    <div class="field"><label>Carburante</label><select data-set="fuelType">${['benzina', 'gasolio', 'gpl', 'metano'].map((x) => `<option ${s.fuelType === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+  </div>
+  <div class="field"><label>Prezzo carburante €/l (lascia vuoto per usare la media: ${f.auto ? eur(f.auto) : 'non disponibile'})</label><input type="number" step="0.001" min="0" value="${s.fuelOverride ?? ''}" data-set="fuelOverride" placeholder="${f.auto ? f.auto.toFixed(3) : '1.800'}"></div>
+  <div class="two">
+    <div class="field"><label>Raggio di ricerca</label><select data-set="radiusKm">${[3, 5, 8, 12, 20].map((x) => `<option value="${x}" ${s.radiusKm === x ? 'selected' : ''}>${x} km</option>`).join('')}</select></div>
+    <div class="field"><label>Massimo di tappe</label><select data-set="maxStops">${[1, 2, 3].map((x) => `<option value="${x}" ${s.maxStops === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+  </div></div>
+  <h2>Distanze inserite a mano</h2>
+  <div class="card"><p class="meta" style="margin-top:0">Facoltativo: se non trovo un supermercato, scrivi tu quanti km sono da casa.</p>
+    ${P.manualStores.map((m, i) => `<div class="stop"><span>${esc(m.chain)} · ${m.distKm} km</span><button class="iconbtn" data-act="delstore" data-v="${i}" style="width:30px;height:30px">${IC.trash}</button></div>`).join('')}
+    <form id="addStore" class="two" style="margin-top:8px"><input name="chain" list="chainlist" placeholder="Supermercato" required style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px"><div style="display:flex;gap:8px"><input name="km" type="number" step="0.1" min="0.1" placeholder="km" required style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px"><button class="btn small" type="submit">＋</button></div></form>
+    <datalist id="chainlist">${CHAINS.map((c) => `<option value="${c[0]}">`).join('')}</datalist></div>
+  <h2>Dati</h2>
+  <div class="card"><p class="meta" style="margin-top:0">${P.manual.length} prezzi inseriti da te · ${P.list.length} prodotti in lista. I tuoi dati restano su questo telefono: fai un backup ogni tanto.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="export">Esporta backup</button><label class="btn ghost small" style="cursor:pointer">Importa backup<input type="file" accept="application/json" id="imp" hidden></label><button class="btn ghost small danger" data-act="wipe">Cancella tutto</button></div></div>
+  <p class="meta" style="text-align:center">SpesaSmart · carburanti: MIMIT (IODL 2.0) · mappe: © OpenStreetMap</p>`;
+}
+
+/* ============ disegno ============ */
+function render() {
+  const v = { prices: vPrices, list: vList, plan: vPlan, settings: vSettings }[S.tab]();
+  $('#view').innerHTML = v;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
+  $('#fab').style.display = S.tab === 'prices' ? 'grid' : 'none';
+  const c = P.list.length;
+  $('#cnt').hidden = !c; $('#cnt').textContent = c;
+}
+const rerenderResults = () => { const r = $('#results'); if (r) r.innerHTML = resultsHtml(); };
+
+/* ============ finestra aggiungi/modifica prezzo ============ */
+function openForm(id) {
+  const cur = id ? P.manual.find((m) => m.id === id) : null;
+  const chains = [...new Set(CHAINS.map((c) => c[0]).concat(ALL.map((o) => o.chain)))];
+  const v = cur || { name: '', chain: '', price: '', qty: '', unit: 'g', promo: false, validTo: '' };
+  const d = $('#dlg');
+  d.innerHTML = `<form id="priceForm"><h2>${cur ? 'Modifica prezzo' : 'Aggiungi un prezzo'}</h2>
+    <div class="field"><label>Prodotto</label><input name="name" required value="${esc(v.name)}" list="names2" placeholder="es. Ricottine"></div>
+    <datalist id="names2">${[...new Set(ALL.map((o) => o.generic || o.name))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="field"><label>Supermercato</label><input name="chain" required value="${esc(v.chain)}" list="chains2" placeholder="es. Conad"></div>
+    <datalist id="chains2">${chains.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="two"><div class="field"><label>Prezzo (€)</label><input name="price" type="number" step="0.01" min="0.01" required value="${v.price}" inputmode="decimal"></div>
+    <div class="field"><label>Confezione</label><div style="display:flex;gap:6px"><input name="qty" type="number" step="any" min="0" value="${v.qty}" placeholder="200" style="min-width:0"><select name="unit">${['g', 'kg', 'ml', 'l', 'pz'].map((u) => `<option ${v.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div></div>
+    <div class="field"><label><input type="checkbox" name="promo" ${v.promo ? 'checked' : ''} style="width:auto"> È in offerta</label></div>
+    <div class="two"><div class="field"><label>Prezzo prima dell'offerta (€)</label><input name="oldPrice" type="number" step="0.01" min="0" value="${v.oldPrice ?? ''}"></div>
+    <div class="field"><label>Offerta valida fino al</label><input name="validTo" type="date" value="${v.validTo || ''}"></div></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn ghost" style="flex:1" data-act="close">Annulla</button><button class="btn" style="flex:1" type="submit">Salva</button></div>
+    <input type="hidden" name="oid" value="${esc(cur ? cur.id : '')}"></form>`;
+  d.showModal();
+}
+function submitForm(form) {
+  const f = new FormData(form);
+  const o = {
+    id: f.get('oid') || 'm' + uid(), name: String(f.get('name')).trim(), generic: String(f.get('name')).trim().toLowerCase(),
+    chain: String(f.get('chain')).trim(), price: parseFloat(f.get('price')), qty: parseFloat(f.get('qty')) || undefined,
+    unit: f.get('unit'), promo: !!f.get('promo'), source: 'manual',
+  };
+  const old = parseFloat(f.get('oldPrice')); if (old > o.price) { o.oldPrice = old; o.promo = true; }
+  if (f.get('validTo')) o.validTo = f.get('validTo');
+  const i = P.manual.findIndex((m) => m.id === o.id);
+  if (i >= 0) P.manual[i] = o; else P.manual.push(o);
+  save(); rebuild(); $('#dlg').close(); render();
+}
+
+/* ============ supermercati vicini (OpenStreetMap) ============ */
+async function fetchStores() {
+  const h = P.settings.home; const R = P.settings.radiusKm * 1000;
+  const key = `${h.lat.toFixed(3)},${h.lon.toFixed(3)},${P.settings.radiusKm}`;
+  if (P.storesCache && P.storesCache.key === key && Date.now() - P.storesCache.ts < 7 * 864e5) return P.storesCache.stores;
+  const q = `[out:json][timeout:25];(nwr["shop"~"^(supermarket|discount)$"](around:${R},${h.lat},${h.lon}););out center tags;`;
+  let data = null;
+  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    try { const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q) }); if (r.ok) { data = await r.json(); break; } } catch (e) { /* provo il prossimo */ }
+  }
+  if (!data) throw new Error('mappe non raggiungibili');
+  const stores = [];
+  for (const el of data.elements) {
+    const t = el.tags || {}; const lat = el.lat ?? (el.center && el.center.lat); const lon = el.lon ?? (el.center && el.center.lon);
+    if (lat == null) continue;
+    const chain = chainOf(t.brand) || chainOf(t.name) || chainOf(t.operator) || t.brand || t.name;
+    if (!chain) continue;
+    stores.push({ chain, name: t.name || chain, lat, lon });
+  }
+  P.storesCache = { key, ts: Date.now(), stores }; save();
+  return stores;
+}
+async function calc() {
+  S.planBusy = true; S.planErr = ''; render();
+  try {
+    let stores = [];
+    if (P.settings.home) { try { stores = await fetchStores(); } catch (e) { S.planErr = 'Non riesco a caricare i supermercati dalla mappa: uso solo le distanze inserite a mano.'; } }
+    stores = stores.concat(P.manualStores.map((m) => ({ chain: chainOf(m.chain) || m.chain, name: m.chain, distKm: m.distKm })));
+    if (!stores.length) { S.planErr = (S.planErr ? S.planErr + ' ' : '') + 'Nessun supermercato trovato: aggiungi le distanze a mano in Impostazioni.'; S.plan = null; }
+    else {
+      const f = fuelInfo();
+      S.plan = Planner.plan({ items: P.list, offers: ALL, stores, home: P.settings.home || {}, fuelPrice: f.price, consumption: P.settings.consumption, maxStops: P.settings.maxStops, today: TODAY });
+      const considered = S.plan.chainsConsidered.length;
+      if (!S.plan.best && considered) S.planErr = (S.planErr || '') + ' Nessuno dei supermercati vicini ha prezzi per i prodotti in lista.';
+    }
+  } catch (e) { S.planErr = 'Qualcosa è andato storto: ' + e.message; }
+  S.planBusy = false; render();
+}
+
+/* ============ eventi ============ */
+document.addEventListener('click', async (e) => {
+  const tabBtn = e.target.closest('[data-tab]'); if (tabBtn) { S.tab = tabBtn.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const v = b.dataset.v;
+  switch (b.dataset.act) {
+    case 'reload': await loadData(); render(); break;
+    case 'theme': P.settings.theme = v; save(); applyTheme(); render(); break;
+    case 'accent': P.settings.accent = v || null; save(); applyTheme(); render(); break;
+    case 'add': openForm(); break;
+    case 'edit': openForm(v); break;
+    case 'close': $('#dlg').close(); break;
+    case 'del': if (confirm('Eliminare questo prezzo?')) { P.manual = P.manual.filter((m) => m.id !== v); save(); rebuild(); render(); } break;
+    case 'chain': S.fChain = v; render(); break;
+    case 'promo': S.fPromo = !S.fPromo; render(); break;
+    case 'toggle': S.open.has(v) ? S.open.delete(v) : S.open.add(v); rerenderResults(); break;
+    case 'addlist': { const ex = P.list.find((i) => Planner.norm(i.q) === Planner.norm(v)); if (ex) ex.qty++; else P.list.push({ id: uid(), q: v, qty: 1 }); save(); S.plan = null; render(); b.blur(); toast(`“${cap(v)}” aggiunto alla lista`); break; }
+    case 'qty': { const it = P.list.find((i) => i.id === v); it.qty = Math.max(1, it.qty + Number(b.dataset.d)); save(); S.plan = null; render(); break; }
+    case 'rmitem': P.list = P.list.filter((i) => i.id !== v); save(); S.plan = null; render(); break;
+    case 'clearlist': if (confirm('Svuotare la lista?')) { P.list = []; S.plan = null; save(); render(); } break;
+    case 'calc': calc(); break;
+    case 'geo': navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => { P.settings.home = { lat: p.coords.latitude, lon: p.coords.longitude, label: 'Posizione del telefono' }; P.storesCache = null; save(); render(); }, () => alert('Non ho il permesso di usare la posizione. Cerca l\'indirizzo qui sotto.')) : alert('Posizione non disponibile.'); break;
+    case 'geosearch': {
+      const q = $('#addr').value.trim(); if (!q) break;
+      try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=it&q=' + encodeURIComponent(q)); S.geo = await r.json(); if (!S.geo.length) alert('Nessun risultato'); } catch (err) { alert('Ricerca non riuscita, riprova.'); }
+      render(); break;
+    }
+    case 'geopick': { const g = S.geo[Number(v)]; P.settings.home = { lat: +g.lat, lon: +g.lon, label: g.display_name }; P.storesCache = null; S.geo = []; S.plan = null; save(); render(); break; }
+    case 'delstore': P.manualStores.splice(Number(v), 1); save(); render(); break;
+    case 'export': { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(P)], { type: 'application/json' })); a.download = 'spesasmart-backup.json'; a.click(); break; }
+    case 'wipe': if (confirm('Cancellare tutti i tuoi dati su questo telefono?')) { P = JSON.parse(JSON.stringify(DEFAULTS)); save(); rebuild(); S.plan = null; render(); } break;
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; rerenderResults(); } });
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'customAccent') { P.settings.accent = t.value; save(); applyTheme(); render(); return; }
+  if (t.dataset.set) {
+    const k = t.dataset.set; let val = t.value;
+    if (k === 'fuelOverride') val = parseFloat(val) || null;
+    else if (k === 'fuelType') { /* testo */ } else val = parseFloat(val);
+    P.settings[k] = val; if (k === 'radiusKm') P.storesCache = null; S.plan = null; save(); if (k === 'fuelType' || k === 'fuelOverride') render();
+  }
+  if (t.id === 'imp' && t.files[0]) {
+    t.files[0].text().then((txt) => { try { const d = JSON.parse(txt); P = Object.assign({}, DEFAULTS, d); P.settings = Object.assign({}, DEFAULTS.settings, d.settings); save(); rebuild(); render(); toast('Backup importato'); } catch (err) { alert('File non valido'); } });
+  }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'priceForm') submitForm(f);
+  if (f.id === 'addItem') { const q = $('#newItem').value.trim(); if (q) { P.list.push({ id: uid(), q, qty: 1 }); S.plan = null; save(); render(); } }
+  if (f.id === 'addStore') { const d = new FormData(f); P.manualStores.push({ chain: String(d.get('chain')).trim(), distKm: parseFloat(d.get('km')) }); S.plan = null; save(); render(); }
+});
+let toastT;
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14201b;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.3)'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = 'none'), 2200);
+}
+
+/* ============ avvio ============ */
+applyTheme();
+render();
+loadData().then(render);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

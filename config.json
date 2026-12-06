@@ -1,0 +1,18 @@
+{
+  "_leggimi": "Unico file da modificare per personalizzare gli aggiornamenti automatici. Vedi GUIDA.md.",
+  "provincia": "RM",
+  "flyers": [
+    {
+      "enabled": false,
+      "chain": "Esempio Supermercato",
+      "pageUrl": "https://www.esempio.it/volantino",
+      "pdfRegex": "\\.pdf",
+      "_nota": "Metti enabled a true e inserisci la pagina del volantino. In alternativa usa pdfUrl con il link diretto al PDF, oppure imageUrls con i link alle pagine-immagine del volantino."
+    }
+  ],
+  "openPrices": {
+    "enabled": false,
+    "_nota": "Sperimentale: prezzi inseriti dalla community su prices.openfoodfacts.org per l'Italia. Copertura ancora scarsa.",
+    "city": ""
+  }
+}
