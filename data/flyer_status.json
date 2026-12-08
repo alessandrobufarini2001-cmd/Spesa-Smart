@@ -1,1 +1,20 @@
-{}
+{
+ "Eurospin": {
+  "chain": "Eurospin",
+  "ok": false,
+  "at": "2026-12-08T20:47:14.248Z",
+  "error": "nessuna offerta estratta"
+ },
+ "Lidl": {
+  "chain": "Lidl",
+  "ok": false,
+  "at": "2026-12-08T21:01:24.022Z",
+  "error": "Gemini non risponde (limite del piano gratuito raggiunto?)"
+ },
+ "Conad Lazio": {
+  "chain": "Conad",
+  "ok": false,
+  "at": "2026-12-08T21:06:03.011Z",
+  "error": "nessuna offerta estratta"
+ }
+}
