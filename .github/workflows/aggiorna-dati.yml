@@ -1,0 +1,48 @@
+name: Aggiorna prezzi
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser per leggere i volantini
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+        continue-on-error: true
+      - name: Catalogo prodotti (Open Food Facts, una volta a settimana)
+        run: node scripts/catalog.mjs
+        continue-on-error: true
+      - name: Carburanti (MIMIT Osservaprezzi)
+        run: node scripts/fuel.mjs
+        continue-on-error: true
+      - name: Volantini
+        run: node scripts/flyers.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        continue-on-error: true
+      - name: Prezzi della community (Open Prices)
+        run: node scripts/openprices.mjs
+        continue-on-error: true
+      - name: Collega prezzi e prodotti
+        run: node scripts/build.mjs
+      - name: Salva i nuovi dati
+        run: |
+          git config user.name "SpesaSmart bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Aggiornamento dati $(date -u +%F)"
+          git pull --rebase -q || true
+          git push
