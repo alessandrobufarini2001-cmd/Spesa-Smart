@@ -101,10 +101,14 @@
   }
 
   /** Offerta più conveniente (€/kg) per un prodotto in un dato supermercato. */
+  function matchItem(item, o) {
+    return item.pid ? o.pid === item.pid : matches(item.q, o);
+  }
+
   function cheapest(item, chain, offers) {
     let best = null;
     for (const o of offers) {
-      if (o.chain !== chain || !matches(item.q, o)) continue;
+      if (o.chain !== chain || !matchItem(item, o)) continue;
       if (!best || unitOf(o) < unitOf(best) || (unitOf(o) === unitOf(best) && o.price < best.price)) best = o;
     }
     return best;
@@ -114,10 +118,30 @@
   function bestFor(item, offers, today) {
     let best = null;
     for (const o of offers) {
-      if (!isValid(o, today) || !matches(item.q, o)) continue;
+      if (!isValid(o, today) || !matchItem(item, o)) continue;
       if (!best || unitOf(o) < unitOf(best) || (unitOf(o) === unitOf(best) && o.price < best.price)) best = o;
     }
     return best;
+  }
+
+  /** Offerte valide oggi, nella regione dell'utente, con le regole delle carte fedelta. */
+  function effective(offers, opts) {
+    opts = opts || {};
+    const today = opts.today || new Date().toLocaleDateString('sv-SE');
+    const region = norm(opts.region || '');
+    const cards = new Set((opts.cards || []).map(norm));
+    return (offers || [])
+      .filter((o) => isValid(o, today))
+      .filter((o) => !o.areas || !o.areas.length || !region || o.areas.some((a) => norm(a) === region))
+      .map((o) => {
+        if (o.loyalty && !cards.has(norm(o.chain))) {
+          // offerta solo con carta e io non ce l'ho: vale il prezzo "prima", se noto; altrimenti non la considero
+          if (!(o.oldPrice > o.price)) return null;
+          return Object.assign({}, o, { unitPrice: o.unitPrice != null ? (o.unitPrice * o.oldPrice) / o.price : undefined, price: o.oldPrice, needsCard: true });
+        }
+        return o;
+      })
+      .filter(Boolean);
   }
 
   /**
@@ -132,7 +156,7 @@
     const today = opts.today || new Date().toLocaleDateString('sv-SE');
     const home = Object.assign({ home: true }, opts.home || {});
     const costPerKm = ((opts.consumption || 7) / 100) * (opts.fuelPrice || 1.8);
-    const live = (opts.offers || []).filter((o) => isValid(o, today));
+    const live = effective(opts.offers, { today, region: opts.region, cards: opts.cards });
 
     // un solo negozio (il più vicino) per ogni catena
     const nearest = {};
@@ -164,10 +188,12 @@
     }
 
     const coverage = (c) => active.filter((i) => cell[i][c]).length;
-    const candidates = chainsAll
-      .filter((c) => coverage(c) > 0)
+    const covered = chainsAll.filter((c) => coverage(c) > 0);
+    const nearestChain = covered.slice().sort((a, b) => nearest[a].distKm - nearest[b].distKm)[0] || null;
+    const candidates = covered
       .sort((a, b) => coverage(b) - coverage(a) || nearest[a].distKm - nearest[b].distKm)
       .slice(0, 12);
+    if (nearestChain && !candidates.includes(nearestChain)) candidates.push(nearestChain);
 
     const plans = [];
     for (let k = 1; k <= Math.min(maxStops, candidates.length); k++) {
@@ -210,8 +236,24 @@
     let noTravel = 0;
     for (const i of active) noTravel += Math.min(...Object.values(cell[i]).map((x) => x.cost));
 
+    // verdetto: conviene spostarsi rispetto al supermercato piu vicino, oppure "resta dove sei"?
+    const nearestPlan = plans.find((p) => p.chains.length === 1 && p.chains[0] === nearestChain) || null;
+    let verdict = null;
+    if (plans[0] && nearestPlan) {
+      if (plans[0] === nearestPlan) {
+        const cheaperBasket = plans.filter((p) => p !== nearestPlan && p.goods < nearestPlan.goods).sort((a, b) => a.goods - b.goods)[0] || null;
+        verdict = { type: 'stay', chain: nearestChain, plan: nearestPlan, alt: cheaperBasket,
+          goodsSaving: cheaperBasket ? nearestPlan.goods - cheaperBasket.goods : 0, extraFuel: cheaperBasket ? cheaperBasket.fuel - nearestPlan.fuel : 0 };
+      } else {
+        verdict = { type: 'go', chain: nearestChain, plan: plans[0], saving: nearestPlan.total - plans[0].total,
+          goodsSaving: nearestPlan.goods - plans[0].goods, extraFuel: plans[0].fuel - nearestPlan.fuel };
+      }
+    }
+
     return {
+      verdict, nearestChain, nearestPlan,
       plans: plans.slice(0, 6),
+      singles: plans.filter((x) => x.chains.length === 1),
       best: plans[0] || null,
       bestSingle: plans.find((p) => p.chains.length === 1) || null,
       bestMulti: plans.find((p) => p.chains.length > 1) || null,
@@ -222,5 +264,5 @@
     };
   }
 
-  return { norm, matches, isValid, computeUnit, haversine, dist, bestRoute, cheapest, bestFor, plan };
+  return { norm, matches, matchItem, effective, isValid, computeUnit, haversine, dist, bestRoute, cheapest, bestFor, plan };
 });

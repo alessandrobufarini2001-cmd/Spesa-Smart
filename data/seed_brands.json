@@ -1,0 +1,13 @@
+{
+  "_nota": "Elenco preso dalla richiesta del proprietario. 'brands' associa una marca alla catena che la vende (serve per mostrare 'Marchio Eurospin'). 'seeds' sono voci di catalogo senza prezzo e senza codice a barre: restano 'in attesa di prezzo' finche' non arriva un prezzo da volantino o dal catalogo Open Food Facts.",
+  "brands": {
+    "Eurospin": ["Tre Mulini", "Tre Mulini Bronzo", "Amo Essere Eccellente", "La Bottega del Gusto", "Sardelizie", "Pascoli Italiani", "Dolciando", "Buon Mattino", "Delizie del Sole", "Land", "Ondina", "Dexal", "Fior di Natura", "Le Nostre Stelle"]
+  },
+  "seeds": [
+    { "chain": "Eurospin", "brand": "Tre Mulini", "category": "pasta", "items": ["Spaghetti", "Spaghettoni", "Linguine", "Penne rigate", "Fusilli", "Tortiglioni", "Rigatoni", "Farfalle", "Maccheroni", "Mezze maniche", "Sedanini", "Conchiglie"] },
+    { "chain": "Eurospin", "brand": "Tre Mulini Bronzo", "category": "pasta", "items": ["Spaghetti", "Penne rigate", "Fusilli", "Tortiglioni", "Rigatoni", "Mezze maniche"] },
+    { "chain": "Eurospin", "brand": "Amo Essere Eccellente", "category": "pasta", "items": ["Spaghetti", "Penne rigate", "Fusilli", "Tortiglioni"] },
+    { "chain": "Eurospin", "brand": "La Bottega del Gusto", "category": "salumi", "items": ["Prosciutto cotto", "Prosciutto crudo", "Mortadella", "Salame Milano", "Bresaola", "Speck", "Pancetta", "Guanciale"] },
+    { "chain": "Eurospin", "brand": "Amo Essere Eccellente", "category": "salumi", "items": ["Prosciutto San Daniele DOP", "Prosciutto di Norcia IGP", "Mortadella Bologna IGP"] }
+  ]
+}

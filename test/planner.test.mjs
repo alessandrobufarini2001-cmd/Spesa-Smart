@@ -58,4 +58,30 @@ r = P.plan({
 });
 assert.ok(r.best.km > 0);
 
+// verdetto: benzina carissima -> "resta dove sei" (A e' il piu vicino), con il risparmio di spesa che si perderebbe
+r = P.plan({ items, offers, stores, home, fuelPrice: 50, consumption: 12, maxStops: 2, today });
+assert.equal(r.verdict.type, 'stay'); assert.equal(r.verdict.chain, 'A');
+assert.ok(r.verdict.goodsSaving > 0 && r.verdict.extraFuel > r.verdict.goodsSaving, 'la benzina in piu supera il risparmio');
+// benzina gratis -> "conviene andare" da B
+r = P.plan({ items, offers, stores, home, fuelPrice: 0.01, consumption: 7, maxStops: 2, today });
+assert.equal(r.verdict.type, 'go'); assert.ok(r.verdict.saving > 0);
+
+// carte fedelta: offerta solo con carta
+const loyal = [mk('A', 'Latte', 0.8, 1, 'l', { loyalty: true, oldPrice: 1.2 }), mk('B', 'Latte', 1.1, 1, 'l')];
+const one = [{ id: 1, q: 'latte', qty: 1 }];
+r = P.plan({ items: one, offers: loyal, stores, home, fuelPrice: 0.01, consumption: 7, today });
+assert.deepEqual(r.best.chains, ['B'], 'senza carta il prezzo di A e 1,20: B costa meno');
+r = P.plan({ items: one, offers: loyal, stores, home, fuelPrice: 0.01, consumption: 7, today, cards: ['A'] });
+assert.deepEqual(r.best.chains, ['A'], 'con la carta A costa 0,80');
+const loyalNoOld = [mk('A', 'Latte', 0.8, 1, 'l', { loyalty: true }), mk('B', 'Latte', 1.1, 1, 'l')];
+r = P.plan({ items: one, offers: loyalNoOld, stores, home, fuelPrice: 0.01, consumption: 7, today });
+assert.deepEqual(r.best.chains, ['B'], 'offerta con carta senza prezzo normale: ignorata');
+
+// regione: volantino valido solo in Lazio
+const reg = [mk('A', 'Latte', 0.5, 1, 'l', { areas: ['Lazio'] }), mk('B', 'Latte', 1.1, 1, 'l')];
+r = P.plan({ items: one, offers: reg, stores, home, fuelPrice: 0.01, consumption: 7, today, region: 'Marche' });
+assert.deepEqual(r.best.chains, ['B']);
+r = P.plan({ items: one, offers: reg, stores, home, fuelPrice: 0.01, consumption: 7, today, region: 'Lazio' });
+assert.deepEqual(r.best.chains, ['A']);
+
 console.log('Tutti i test del calcolo sono passati');

@@ -1,18 +1,9 @@
 {
-  "_leggimi": "Unico file da modificare per personalizzare gli aggiornamenti automatici. Vedi GUIDA.md.",
-  "provincia": "AN",
+  "_leggimi": "File di impostazioni del robot notturno. Di norma non devi toccarlo: vedi GUIDA.md.",
   "flyers": [
-    {
-      "enabled": false,
-      "chain": "Esempio Supermercato",
-      "pageUrl": "https://www.esempio.it/volantino",
-      "pdfRegex": "\\.pdf",
-      "_nota": "Metti enabled a true e inserisci la pagina del volantino. In alternativa usa pdfUrl con il link diretto al PDF, oppure imageUrls con i link alle pagine-immagine del volantino."
-    }
+    { "id": "Eurospin", "enabled": true, "chain": "Eurospin", "pageUrl": "https://www.eurospin.it/volantino-nazionale/", "_nota": "Volantino nazionale. Il sito usa un visualizzatore: il robot prova PDF, testo e schermate." },
+    { "id": "Lidl", "enabled": true, "chain": "Lidl", "pageUrl": "https://www.lidl.it/c/offerte-settimanali/c10/w2", "_nota": "Offerte settimanali nazionali." },
+    { "id": "Conad Lazio", "enabled": true, "chain": "Conad", "areas": ["Lazio"], "pageUrl": "https://www.conad.it/landing-page-pac2000a/sfoglia-i-nuovi-volantini-conad-lazio", "_nota": "Conad ha un volantino diverso per regione: aggiungi un blocco per ogni regione che ti interessa." }
   ],
-  "openPrices": {
-    "enabled": false,
-    "_nota": "Sperimentale: prezzi inseriti dalla community su prices.openfoodfacts.org per l'Italia. Copertura ancora scarsa.",
-    "city": ""
-  }
+  "openPrices": { "enabled": true }
 }
