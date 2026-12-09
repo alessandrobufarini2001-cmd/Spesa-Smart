@@ -102,16 +102,20 @@ export function main() {
   }
 
   // contatori
-  const linked = new Set(all.filter((o) => o.pid).map((o) => o.pid));
+  const catCodes = new Set(catalog.map((c) => c.code));
+  const pidSet = new Set(all.filter((o) => o.pid).map((o) => o.pid));
+  const linked = new Set([...pidSet].filter((p) => catCodes.has(p)));
+  const extra = pidSet.size - linked.size; // prodotti con prezzo non ancora nel catalogo: li aggiungo al totale
   const standalone = new Set(all.filter((o) => !o.pid).map(pkeyOf));
-  const priced = linked.size + standalone.size;
-  const totalProducts = total + standalone.size;
+  const priced = linked.size + extra + standalone.size;
+  const totalProducts = total + extra + standalone.size;
   const meta = {
     updated: new Date().toISOString(),
     counts: { total: totalProducts, priced, waiting: Math.max(0, totalProducts - priced), offers: all.length },
     status: read('data/flyer_status.json', {}),
     fuelUpdated: read('data/fuel.json', {}).updated || null,
     catalogUpdated: read('data/catalog/index.json', {}).updated || null,
+    catalogStatus: read('data/catalog_status.json', null),
   };
   fs.writeFileSync('data/offers.json', JSON.stringify({ updated: meta.updated, offers: all }));
   fs.writeFileSync('data/price_drops.json', JSON.stringify({ updated: meta.updated, drops }));
