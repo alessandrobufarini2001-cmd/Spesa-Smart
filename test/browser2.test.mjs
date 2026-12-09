@@ -79,6 +79,8 @@ await pg.click('nav [data-tab=prices]'); await pg.click('#fab'); await pg.fill('
 await pg.waitForSelector('#reportForm', { state: 'hidden' }); assert.equal(DB.__corr.price, 1.49);
 // 6) mappa: clic su un punto -> distanza e benzina
 await pg.click('nav [data-tab=map]'); await pg.waitForSelector('.pin.shop'); await pg.click('.pin.shop >> nth=0'); await pg.waitForSelector('.leaflet-popup'); assert.match(await pg.textContent('.leaflet-popup'), /Benzina andata e ritorno/);
+await pg.click('.pin.fuel'); await pg.click('.leaflet-popup [data-act=fuelrep]'); await pg.fill('#fuelForm [name=price]', '1.599'); await pg.click('#fuelForm [type=submit]');
+await pg.waitForFunction(() => document.querySelector('.pin.fuel.rep') && /1,60|1,59/.test(document.querySelector('.pin.fuel.rep').textContent)); assert.equal(DB.__corr.unit, 'l'); assert.match(DB.__corr.pkey, /^fuel:1:benzina$/);
 await pg.fill('#mapq', 'Roma'); await pg.click('[data-act=mapsearch]'); await pg.waitForTimeout(500);
 // dati salvati nel cloud, poi ricarico: resto collegato e ritrovo tutto
 await pg.waitForTimeout(2000); console.log('DB', Object.keys(DB), JSON.stringify(DB['u-anna@test.it']||{}).slice(0,200)); assert.ok(DB['u-anna@test.it'] && DB['u-anna@test.it'].list.length > 0, 'dati non salvati nel cloud');

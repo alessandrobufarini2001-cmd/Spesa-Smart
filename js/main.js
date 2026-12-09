@@ -61,6 +61,8 @@ const ACT = {
     loadMapPoints();
   },
   mapgeo: () => { if (!navigator.geolocation) return toast('Posizione non disponibile'); navigator.geolocation.getCurrentPosition(async (p) => { await setHome(p.coords.latitude, p.coords.longitude, 'La mia posizione'); MS.center = { lat: p.coords.latitude, lon: p.coords.longitude, z: 13 }; render(); }, () => toast('Non riesco a leggere la posizione'), { timeout: 15000 }); },
+  fuelrep: (v) => openFuelReport(v),
+  fuelconfirm: async (v, el) => { const e = await confirmCorrection(+v); toast(e || 'Grazie!'); openFuelReport(el.dataset.k); loadMapPoints(); },
   maptoggle: (v) => { if (v === 'shop') MS.shopOn = !MS.shopOn; else MS.fuelOn = !MS.fuelOn; document.querySelectorAll('[data-act=maptoggle]').forEach((b) => b.classList.toggle('on', b.dataset.v === 'shop' ? MS.shopOn : MS.fuelOn)); loadMapPoints(); },
 };
 
@@ -111,6 +113,11 @@ document.addEventListener('submit', async (e) => {
     const c = { id: fd.cid || uid(), chain: fd.chain.trim(), number: fd.number.trim(), format: fd.format, points: fd.points.trim(), perks: fd.perks.trim() };
     const i = P.cards.findIndex((x) => x.id === c.id); if (i >= 0) P.cards[i] = c; else P.cards.push(c);
     S.plan = null; save(); closeDlg(); render();
+  } else if (f.id === 'fuelForm') {
+    const s = MS.stations[fd.sid]; const price = +fd.price;
+    const err = await submitFuelReport(s, P.settings.fuelType, price, '');
+    if (err) { const b = $('#fuelErr'); b.hidden = false; b.textContent = err; return; }
+    closeDlg(); loadMapPoints(); toast('Grazie! Prezzo segnalato');
   } else if (f.id === 'reportForm') {
     const name = fd.name.trim(); const key = fd.key || 'g:' + norm(name);
     const err = await submitCorrection({ pkey: key, name, brand: fd.brand, chain: chainOf(fd.chain) || fd.chain.trim(), price: +fd.price, qty: fd.qty ? +fd.qty : null, unit: fd.unit, validTo: fd.validTo });

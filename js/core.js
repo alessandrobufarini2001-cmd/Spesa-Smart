@@ -16,12 +16,64 @@ const CFG = window.SPESA_CONFIG || {};
 const MIN_CONFIRMS = 2; // conferme di altri utenti perche' una correzione conti nei calcoli
 
 const CHAINS = [
-  ['Conad', /conad|spazio conad|margherita conad/i], ['Coop', /\bcoop\b|ipercoop|superstore coop|coop alleanza|unicoop/i], ['Esselunga', /esselunga/i],
-  ['Lidl', /lidl/i], ['Eurospin', /eurospin/i], ['MD', /^md\b|\bmd discount|md spa/i], ['Carrefour', /carrefour/i],
-  ['Pam', /\bpam\b|panorama|metà|pam local/i], ['Penny', /penny/i], ['Aldi', /\baldi\b/i], ['Despar', /despar|eurospar|interspar/i],
-  ['Todis', /todis/i], ['Tigre', /\btigre\b/i], ['Famila', /famila/i], ['Bennet', /bennet/i], ['Dok', /\bdok\b/i],
-  ['Sigma', /sigma/i], ['Crai', /\bcrai\b/i], ["In's", /\bin'?s\b/i], ['Elite', /\belite\b/i], ['Simply', /simply/i],
-  ['Iperal', /iperal/i], ['Tigros', /tigros/i], ['Ld Market', /ld market/i], ['Prix', /\bprix\b/i], ['Sole365', /sole ?365/i],
+  ["Conad", /conad|spazio conad|margherita/i],
+  ["Coop", /\bcoop\b|ipercoop|superstore coop|unicoop|novacoop|coop alleanza|coop lombardia|coop liguria|coop centro/i],
+  ["Esselunga", /esselunga/i],
+  ["Lidl", /lidl/i],
+  ["Eurospin", /eurospin/i],
+  ["MD", /^md\b|\bmd\b|md discount|md spa/i],
+  ["Carrefour", /carrefour/i],
+  ["Pam", /\bpam\b|panorama|pam local/i],
+  ["Penny", /penny/i],
+  ["Aldi", /\baldi\b/i],
+  ["Despar", /despar|eurospar|interspar/i],
+  ["Todis", /todis/i],
+  ["Tigre", /\btigre\b/i],
+  ["Famila", /famila/i],
+  ["Bennet", /bennet/i],
+  ["Dok", /\bdok\b/i],
+  ["Sigma", /sigma/i],
+  ["Crai", /\bcrai\b/i],
+  ["In's", /\bin'?s\b/i],
+  ["Elite", /\belite\b/i],
+  ["Simply", /simply/i],
+  ["Iperal", /iperal/i],
+  ["Tigros", /tigros/i],
+  ["Ld Market", /ld market/i],
+  ["Prix", /\bprix\b/i],
+  ["Sole365", /sole ?365/i],
+  ["Oasi", /\boasi\b/i],
+  ["Dipiù", /di ?pi[uù]\b/i],
+  ["A&O", /\ba&o\b|a e o/i],
+  ["Sidis", /sidis/i],
+  ["Il Gigante", /il gigante|\bgigante\b/i],
+  ["Ekom", /\bekom\b/i],
+  ["Italmark", /italmark/i],
+  ["Cadoro", /cadoro/i],
+  ["Gros", /\bgros\b/i],
+  ["Migross", /migross/i],
+  ["Superconti", /superconti/i],
+  ["Paghi Poco", /paghi ?poco/i],
+  ["Decò", /\bdec[oò]\b/i],
+  ["Gulliver", /gulliver/i],
+  ["Bi1", /\bbi1\b/i],
+  ["Basko", /basko/i],
+  ["Alì", /\bal[iì]\b|alìper/i],
+  ["Max Market", /max market/i],
+  ["Unes", /\bunes\b|\bu2\b|viaggiator goloso/i],
+  ["Lombardini", /lombardini/i],
+  ["NaturaSì", /natura ?s[iì]/i],
+  ["Tuodì", /tuod[iì]/i],
+  ["Sisa", /\bsisa\b/i],
+  ["Maxì", /\bmax[iì]\b/i],
+  ["Interdis", /interdis/i],
+  ["Mercatò", /mercat[oò]/i],
+  ["Pewex", /pewex/i],
+  ["Il Centro", /il centro/i],
+  ["Dimar", /dimar/i],
+  ["Maiora", /maiora/i],
+  ["Il Lando", /il lando/i],
+  ["Pellicano", /pellicano/i],
 ];
 const chainOf = (s) => { s = String(s || ''); for (const [n, re] of CHAINS) if (re.test(s)) return n; return null; };
 const CAT_ICON = { latticini: '🧀', salumi: '🥓', carne: '🥩', pesce: '🐟', frutta: '🍎', verdura: '🥬', pane: '🍞', pasta: '🍝', colazione: '🥣', dolci: '🍫', bevande: '🥤', surgelati: '🧊', dispensa: '🫒', igiene: '🧴', casa: '🫒', altro: '🛒' };
@@ -30,7 +82,7 @@ const FUELS = ['benzina', 'gasolio', 'gpl', 'metano'];
 
 /* ============ stato salvato (su questo telefono, e nel tuo account se hai fatto login) ============ */
 const KEY = 'spesasmart.v2';
-const freshState = () => ({ list: [], fav: {}, cards: [], photos: {}, manual: [], manualStores: [], seenDrops: '', settings: { home: null, radiusKm: 5, kml: 14, carName: '', fuelType: 'benzina', fuelOverride: null, maxStops: 2, theme: 'auto', accent: null, budget: null, region: '', province: '', city: '' }, storesCache: null });
+const freshState = () => ({ list: [], fav: {}, cards: [], photos: {}, manual: [], manualStores: [], fuelLocal: {}, seenDrops: '', settings: { home: null, radiusKm: 5, kml: 14, carName: '', fuelType: 'benzina', fuelOverride: null, maxStops: 2, theme: 'auto', accent: null, budget: null, region: '', province: '', city: '' }, storesCache: null });
 let P = freshState();
 function loadState() {
   let raw = null;
@@ -76,7 +128,7 @@ function rebuildOffers() {
   const base = D.offers.map(normOffer);
   const mine = P.manual.map((o) => normOffer(Object.assign({}, o, { source: 'manual' })));
   const mineIds = new Set(P.manual.map((m) => m.corrId).filter(Boolean));
-  const comm = D.corr.filter((c) => c.confirms >= MIN_CONFIRMS && !mineIds.has(c.id)).map(corrToOffer);
+  const comm = D.corr.filter((c) => !String(c.pkey).startsWith('fuel:') && c.confirms >= MIN_CONFIRMS && !mineIds.has(c.id)).map(corrToOffer);
   ALL = base.concat(mine, comm).filter((o) => o.price > 0 && o.name && Planner.isValid(o, TODAY));
   BY_KEY = new Map();
   for (const o of ALL) { const k = pkeyOf(o); if (!BY_KEY.has(k)) BY_KEY.set(k, []); BY_KEY.get(k).push(o); }
@@ -183,3 +235,15 @@ function favDrops() {
   return D.drops.filter((d) => favKeys.has(d.pkey) || [...favKeys].some((k) => k.startsWith('g:') && d.pkey === k)).sort((a, b) => (b.at > a.at ? 1 : -1));
 }
 const newDrops = () => favDrops().filter((d) => d.at > (P.seenDrops || ''));
+
+/* ============ prezzi dei distributori segnalati dagli utenti (valgono 2 giorni) ============ */
+const FUEL_TTL = 2 * 864e5;
+const fuelKey = (sid, ft) => `fuel:${sid}:${ft}`;
+function stationPrice(s, ft) {
+  const k = fuelKey(s.id, ft), now = Date.now();
+  const loc = P.fuelLocal && P.fuelLocal[k];
+  if (loc && now - loc.at < FUEL_TTL) return { v: loc.price, src: 'tuo' };
+  const c = D.corr.filter((x) => x.pkey === k && now - Date.parse(x.created_at) < FUEL_TTL && (x.confirms >= MIN_CONFIRMS || x.mine)).sort((a, b) => (b.created_at > a.created_at ? 1 : -1))[0];
+  if (c) return { v: Number(c.price), src: c.mine && c.confirms < MIN_CONFIRMS ? 'tuo' : 'utenti' };
+  return { v: s.pr && s.pr[ft], src: 'ufficiale' };
+}

@@ -146,3 +146,14 @@ async function confirmCorrection(id) {
   if (error) return /duplicate|unique/i.test(error.message) ? 'Hai gia confermato questa segnalazione.' : authMsg(error.message);
   await loadCorrections(); return null;
 }
+
+async function submitFuelReport(s, ft, price, note) {
+  const k = fuelKey(s.id, ft);
+  P.fuelLocal = P.fuelLocal || {}; P.fuelLocal[k] = { price, at: Date.now() }; save();
+  if (Auth.sb && Auth.user) {
+    const { error } = await Auth.sb.from('corrections').insert({ pkey: k, chain: 'Distributore', product_name: ((s.b ? s.b + ' ' : '') + (s.n || '') + ' ' + (s.a || '')).trim().slice(0, 200), price, qty: null, unit: 'l', valid_to: null, note: note || null });
+    if (error) return authMsg(error.message);
+    await loadCorrections();
+  }
+  return null;
+}

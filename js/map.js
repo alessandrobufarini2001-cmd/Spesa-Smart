@@ -16,7 +16,8 @@ async function fetchStoresAround(lat, lon, km) {
   const stores = [];
   for (const e of j.elements || []) {
     const t = e.tags || {}, la = e.lat ?? (e.center && e.center.lat), lo = e.lon ?? (e.center && e.center.lon);
-    const chain = chainOf([t.brand, t.name, t.operator].filter(Boolean).join(' '));
+    const label = String(t.brand || t.name || t.operator || '').trim();
+    const chain = chainOf([t.brand, t.name, t.operator].filter(Boolean).join(' ')) || label; // catena non in elenco: uso il nome che ha su OpenStreetMap
     if (!chain || la == null) continue;
     stores.push({ chain, name: t.name || chain, lat: la, lon: lo, addr: [t['addr:street'], t['addr:housenumber'], t['addr:city']].filter(Boolean).join(' ') });
   }
@@ -36,7 +37,7 @@ async function fetchStores() {
 
 /* ============ mappa ============ */
 let MAP = null, mapLayers = null;
-const MS = { fuelOn: true, shopOn: true, center: null, busy: '' };
+const MS = { stations: {}, fuelOn: true, shopOn: true, center: null, busy: '' };
 function vMap() {
   const s = P.settings;
   return `<div class="card" style="padding:10px"><div style="display:flex;gap:8px"><input id="mapq" type="search" placeholder="Città o indirizzo (tutta Italia)" style="flex:1;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px" value=""><button class="btn small" data-act="mapsearch">Cerca</button></div>
@@ -79,8 +80,23 @@ async function loadMapPoints() {
       const sts = await loadStations(prov); const ft = P.settings.fuelType;
       const near = sts.filter((s) => s.pr && s.pr[ft] && Math.abs(s.lat - ctr.lat) < zoomKm / 111 && Math.abs(s.lon - ctr.lng) < zoomKm / 80);
       nf = near.length;
-      for (const s of near.slice(0, 250)) L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html: `<div class="pin fuel">${s.pr[ft].toFixed(2).replace('.', ',')}</div>`, iconSize: [44, 24], iconAnchor: [22, 12] }) }).addTo(mapLayers).bindPopup(popup((s.b ? s.b + ' · ' : '') + (s.n || 'Distributore'), `${esc(ft)} <b>${eur(s.pr[ft])}/l</b><br>${esc(s.a)}`, s.lat, s.lon));
+      for (const s of near.slice(0, 250)) {
+        MS.stations[s.id] = s; const pr = stationPrice(s, ft);
+        L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html: `<div class="pin fuel ${pr.src !== 'ufficiale' ? 'rep' : ''}">${pr.v.toFixed(2).replace('.', ',')}</div>`, iconSize: [44, 24], iconAnchor: [22, 12] }) }).addTo(mapLayers)
+          .bindPopup(popup((s.b ? s.b + ' · ' : '') + (s.n || 'Distributore'), `${esc(ft)} <b>${eur(pr.v)}/l</b> <span class="meta">${pr.src === 'ufficiale' ? 'dato ufficiale MIMIT' : pr.src === 'utenti' ? 'segnalato dagli utenti' : 'segnalato da te'}</span><br>${esc(s.a)}<br><button class="btn small ghost" data-act="fuelrep" data-v="${esc(s.id)}" style="margin-top:6px">Costa di meno o di più? Segnala il prezzo</button>`, s.lat, s.lon));
+      }
     }
   }
   status(`${ns} supermercati · ${nf} distributori in questa zona. Sposta la mappa e premi Cerca per aggiornare.`);
+}
+
+function openFuelReport(sid) {
+  const s = MS.stations[sid]; if (!s) return; const ft = P.settings.fuelType, k = fuelKey(sid, ft), cur = stationPrice(s, ft);
+  const pend = D.corr.filter((x) => x.pkey === k && Date.now() - Date.parse(x.created_at) < FUEL_TTL && x.confirms < MIN_CONFIRMS && !x.mine);
+  openDlg(`<form id="fuelForm"><h2>Prezzo ${esc(ft)}</h2><p class="meta" style="margin-top:0">${esc((s.b ? s.b + ' · ' : '') + (s.n || ''))}<br>${esc(s.a)}<br>Ora: <b>${eur(cur.v)}/l</b> (${cur.src === 'ufficiale' ? 'dato ufficiale' : 'segnalato'})</p>
+    <p class="meta">${Auth.sb && Auth.user ? `La segnalazione la vedono tutti dopo ${MIN_CONFIRMS} conferme di altri utenti e vale 2 giorni.` : 'Senza account la segnalazione vale solo per te, per 2 giorni.'}</p>
+    <div class="field"><label>Prezzo che hai visto (€/l)</label><input name="price" type="number" step="0.001" min="0.5" max="4" required inputmode="decimal"></div>
+    <input type="hidden" name="sid" value="${esc(sid)}"><div id="fuelErr" class="banner" hidden></div>
+    ${pend.map((x) => `<div class="orow"><div>Segnalato ${eur(x.price)}/l<div class="meta">${x.confirms}/${MIN_CONFIRMS} conferme</div></div><div class="r">${x.mineVote ? '<span class="meta">confermato</span>' : `<button type="button" class="btn small ghost" data-act="fuelconfirm" data-v="${x.id}" data-k="${esc(sid)}">È giusto</button>`}</div></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ghost" style="flex:1" data-act="close">Annulla</button><button class="btn" style="flex:1" type="submit">Invia</button></div></form>`);
 }

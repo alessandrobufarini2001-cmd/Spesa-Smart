@@ -103,6 +103,7 @@ async function screenshots(src) {
       if (src.nextSelector) { try { await pg.click(src.nextSelector, { timeout: 2000 }); } catch (e) { break; } } else await pg.mouse.wheel(0, 1300);
       await pg.waitForTimeout(900);
     }
+    try { fs.mkdirSync('data/debug', { recursive: true }); fs.writeFileSync(`data/debug/${String(src.id || src.chain).replace(/[^a-z0-9]+/gi, '-')}.jpg`, shots[0]); } catch (e) { /* facoltativo */ }
     return shots.map((s) => ({ inline_data: { mime_type: 'image/jpeg', data: s.toString('base64') } }));
   } finally { await b.close(); }
 }
@@ -138,8 +139,10 @@ async function gather(src) {
 
 export async function processSource(src) {
   const { parts, how } = await gather(src);
-  const got = clean(parseOffers(await gemini([{ text: PROMPT }, ...parts])), src);
-  return { got, how };
+  const raw = await gemini([{ text: PROMPT }, ...parts]);
+  let got = [];
+  try { got = clean(parseOffers(raw), src); } catch (e) { got = []; }
+  return { got, how, raw };
 }
 
 async function main() {
@@ -156,13 +159,13 @@ async function main() {
     const id = src.id || src.chain;
     console.log(`Volantino ${id}…`);
     try {
-      const { got, how } = await processSource(src);
-      if (!got.length) throw new Error('nessuna offerta estratta');
+      const { got, how, raw } = await processSource(src);
+      if (!got.length) throw new Error(`nessuna offerta estratta (letto da: ${how}; Gemini ha risposto: "${String(raw || '').replace(/\s+/g, ' ').slice(0, 120)}")`);
       offers = offers.filter((o) => !(o.chain === src.chain && JSON.stringify(o.areas || null) === JSON.stringify(src.areas || null))).concat(got);
       status[id] = { chain: src.chain, ok: true, at: new Date().toISOString(), count: got.length, how };
       ok++; console.log(`  ${got.length} offerte (letto da: ${how})`);
     } catch (e) {
-      status[id] = { ...(status[id] || { chain: src.chain }), ok: false, at: new Date().toISOString(), error: String(e.message).slice(0, 200) };
+      status[id] = { ...(status[id] || { chain: src.chain }), ok: false, at: new Date().toISOString(), error: String(e.message).slice(0, 320) };
       console.error(`  ERRORE ${id}: ${e.message} (tengo i dati precedenti)`);
     }
     await sleep(5000);
