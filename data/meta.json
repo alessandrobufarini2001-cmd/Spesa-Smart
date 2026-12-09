@@ -1,31 +1,31 @@
 {
- "updated": "2026-12-08T21:07:14.947Z",
+ "updated": "2026-12-09T18:25:40.551Z",
  "counts": {
   "total": 33,
-  "priced": 58,
+  "priced": 59,
   "waiting": 0,
-  "offers": 58
+  "offers": 59
  },
  "status": {
   "Eurospin": {
    "chain": "Eurospin",
    "ok": false,
-   "at": "2026-12-08T20:47:14.248Z",
+   "at": "2026-12-09T18:16:41.494Z",
    "error": "nessuna offerta estratta"
   },
   "Lidl": {
    "chain": "Lidl",
    "ok": false,
-   "at": "2026-12-08T21:01:24.022Z",
-   "error": "Gemini non risponde (limite del piano gratuito raggiunto?)"
+   "at": "2026-12-09T18:19:40.687Z",
+   "error": "nessuna offerta estratta"
   },
   "Conad Lazio": {
    "chain": "Conad",
    "ok": false,
-   "at": "2026-12-08T21:06:03.011Z",
-   "error": "nessuna offerta estratta"
+   "at": "2026-12-09T18:24:47.005Z",
+   "error": "fetch failed"
   }
  },
- "fuelUpdated": "2026-12-08T20:44:03.443Z",
+ "fuelUpdated": "2026-12-09T18:13:11.998Z",
  "catalogUpdated": "2026-12-06T21:11:34.348Z"
 }
