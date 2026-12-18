@@ -2,19 +2,19 @@
  "Eurospin": {
   "chain": "Eurospin",
   "ok": false,
-  "at": "2026-12-17T11:14:04.109Z",
-  "error": "nessuna offerta estratta (letto da: schermate della pagina; Gemini ha risposto: \"[]\")"
+  "at": "2026-12-18T10:47:29.698Z",
+  "error": "Gemini non risponde (limite del piano gratuito raggiunto?)"
  },
  "Lidl": {
   "chain": "Lidl",
   "ok": false,
-  "at": "2026-12-17T11:19:42.991Z",
+  "at": "2026-12-18T10:52:01.888Z",
   "error": "nessuna offerta estratta (letto da: schermate della pagina; Gemini ha risposto: \"[]\")"
  },
  "Conad Lazio": {
   "chain": "Conad",
   "ok": false,
-  "at": "2026-12-17T11:22:41.319Z",
+  "at": "2026-12-18T10:54:13.854Z",
   "error": "nessuna offerta estratta (letto da: PDF; Gemini ha risposto: \"[]\")"
  }
 }
